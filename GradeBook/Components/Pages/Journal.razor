@@ -1,0 +1,109 @@
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@page "/"
+@page "/journal"
+@rendermode InteractiveServer
+@using GradeBook
+@inject IJournalService journal
+
+<h3>Учебный журнал</h3>
+
+<div class="input-group mb-2">
+    <input class="form-control" placeholder="ФИО студента" @bind="studentName" />
+    <button class="btn btn-secondary" @onclick="AddStudent">Добавить студента</button>
+</div>
+<div class="input-group mb-4">
+    <input class="form-control" placeholder="Название курса" @bind="courseTitle" />
+    <button class="btn btn-secondary" @onclick="AddCourse">Добавить курс</button>
+</div>
+
+<h5>Новая оценка</h5>
+<div class="input-group mb-4">
+    <select class="form-select" @bind="studentId">
+        <option value="0">Выберите студента</option>
+        @foreach (var s in journal.Students)
+        {
+            <option value="@s.Id">@s.Name</option>
+        }
+    </select>
+    <select class="form-select" @bind="courseId">
+        <option value="0">Выберите курс</option>
+        @foreach (var c in journal.Courses)
+        {
+            <option value="@c.Id">@c.Title</option>
+        }
+    </select>
+    <input type="number" min="2" max="5" class="form-control" @bind="value" />
+    <button class="btn btn-primary" @onclick="AddGrade" disabled="@(studentId == 0 || courseId == 0 || value < 2 || value > 5)">Поставить</button>
+</div>
+
+<h5>Оценки</h5>
+<div class="input-group mb-2">
+    <select class="form-select" @bind="studentFilter">
+        <option value="0">Все студенты</option>
+        @foreach (var s in journal.Students)
+        {
+            <option value="@s.Id">@s.Name</option>
+        }
+    </select>
+    <select class="form-select" @bind="courseFilter">
+        <option value="0">Все курсы</option>
+        @foreach (var c in journal.Courses)
+        {
+            <option value="@c.Id">@c.Title</option>
+        }
+    </select>
+</div>
+
+@{
+    var list = journal.GetGrades(studentFilter, courseFilter);
+}
+
+<table class="table">
+    <thead>
+        <tr><th>Студент</th><th>Курс</th><th>Оценка</th><th>Дата</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var g in list)
+        {
+            <tr>
+                <td>@journal.Students.First(s => s.Id == g.StudentId).Name</td>
+                <td>@journal.Courses.First(c => c.Id == g.CourseId).Title</td>
+                <td>@g.Value</td>
+                <td>@g.Date.ToShortDateString()</td>
+                <td><button class="btn btn-sm btn-outline-danger" @onclick="() => journal.DeleteGrade(g)">Удалить</button></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (list.Count > 0)
+{
+    <p>Средний балл: @list.Average(g => g.Value).ToString("F2")</p>
+}
+else
+{
+    <p>Оценок пока нет.</p>
+}
+
+@code {
+    string studentName = "", courseTitle = "";
+    int studentId, courseId, studentFilter, courseFilter;
+    int value = 5;
+
+    void AddStudent()
+    {
+        if (string.IsNullOrWhiteSpace(studentName)) return;
+        journal.AddStudent(studentName.Trim());
+        studentName = "";
+    }
+
+    void AddCourse()
+    {
+        if (string.IsNullOrWhiteSpace(courseTitle)) return;
+        journal.AddCourse(courseTitle.Trim());
+        courseTitle = "";
+    }
+
+    void AddGrade() => journal.AddGrade(new Grade { StudentId = studentId, CourseId = courseId, Value = value });
+}
