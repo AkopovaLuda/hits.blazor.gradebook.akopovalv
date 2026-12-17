@@ -1,4 +1,4 @@
-namespace GradeBook.Services;
+namespace GradeBook;
 
 public class Student
 {

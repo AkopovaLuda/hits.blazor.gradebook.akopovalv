@@ -1,7 +1,6 @@
 using GradeBook.Components;
 using GradeBook.Components.Account;
 using GradeBook.Data;
-using GradeBook.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

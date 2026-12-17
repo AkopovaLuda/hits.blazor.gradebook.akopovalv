@@ -1,4 +1,4 @@
-namespace GradeBook.Services;
+namespace GradeBook;
 
 public interface IJournalService
 {
@@ -11,8 +11,7 @@ public interface IJournalService
     List<Grade> GetGrades(int studentId, int courseId);
 }
 
-
-public class JournalService(Data.ApplicationDbContext db) : IJournalService
+public class JournalService(GradeBook.Data.ApplicationDbContext db) : IJournalService
 {
     public IReadOnlyList<Student> Students => db.Students.ToList();
     public IReadOnlyList<Course> Courses => db.Courses.ToList();
@@ -29,5 +28,4 @@ public class JournalService(Data.ApplicationDbContext db) : IJournalService
         .ToList();
 }
 
-  
 
